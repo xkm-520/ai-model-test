@@ -1,0 +1,28 @@
+name: model-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: OpenAI 兼容接口地址
+        required: true
+        default: https://api.deepseek.com/v1
+      model:
+        description: 模型名
+        required: true
+        default: deepseek-chat
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Run test
+        env:
+          OPENAI_API_KEY: ${{ secrets.MODEL_API_KEY }}
+        run: |
+          python test_chat.py --base-url "${{ inputs.base_url }}" --model "${{ inputs.model }}"
